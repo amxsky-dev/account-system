@@ -25,6 +25,7 @@ pnpm-debug.log*
 
 # 文档与容器编排文件
 *.md
+docs/assets
 Dockerfile
 **/Dockerfile
 docker-compose.yml

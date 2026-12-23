@@ -1,4 +1,17 @@
+<div align="center">
+
+<img src="./docs/assets/hero-banner.jpg" alt="Account System — Enterprise SaaS IAM Monorepo" width="100%" />
+
 # 现代 SaaS 账户基础设施 Monorepo（企业级 IAM 与通用账户底座） · `v3.0.0`
+
+[![CI](https://github.com/sky666svip-beep/account-system/actions/workflows/ci.yml/badge.svg)](https://github.com/sky666svip-beep/account-system/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/github/v/tag/sky666svip-beep/account-system?label=version&color=10b981)](https://github.com/sky666svip-beep/account-system/tags)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](./LICENSE)
+
+</div>
 
 > **企业级封板基线（`v3.0.0`）**：全仓三包（`packages/shared` + `apps/portal` + `apps/admin`）与双端 OpenAPI 3.1.0 契约全面升级至 `3.0.0` —— 在 `v2.0.0` 安全与并发底座之上，完整落地 **`pg_trgm` GIN 百万级模糊检索 + Keyset 游标分页**、**OWASP 防 CSV 公式注入流式导出（CSV / JSONL）**、**后台用户批量治理**、**按需 OAuth 2.0 / 通用 OIDC 第三方登录骨架（基于 `arctic`）**、**HMAC-SHA256 + AES-256-GCM + SSRF 纵深防护 + 指数退避重试 Webhook 事件分发体系**、**全链路零停机密钥轮换（`*_PREVIOUS` + `pnpm webhook:reencrypt`）**、**可选门户非对称 JWT（`EdDSA`/`RS256`）与 `/.well-known/jwks.json` 多服务离线验签**、**Kubernetes `/api/live` `/api/ready` 探针 + Bearer 保护 Prometheus `/api/metrics`**，以及 **Playwright 跨端全自动真浏览器 E2E 套件与双段 CI 流水线**。
 
@@ -9,6 +22,10 @@
 ---
 
 ## 1. Monorepo 架构拓扑
+
+<p align="center">
+  <img src="./docs/assets/architecture-overview.jpg" alt="Monorepo 系统架构全景图" width="100%" />
+</p>
 
 ```text
 account-system/
@@ -51,9 +68,14 @@ account-system/
 ├── playwright.config.ts             # Playwright 跨端配置（支持直连已启动服务、Standalone 或自动拉起双端）
 ├── scripts/                         # init-project.mjs（隔离配置生成）+ generate-jwt-keys.mjs（非对称 JWT 密钥对生成）
 ├── docker-compose.yml               # PG 19 + Redis 7 + Portal + Admin + webhook-worker (worker) + db-cleanup (cleanup)
+├── docs/assets/                     # README 封面图与架构全景视觉资产
+├── LICENSE                          # MIT 开源许可协议
 ├── SECURITY.md                      # 安全漏洞披露规范、纵深防线基线与上线核对清单
 ├── CHANGELOG.md                     # 版本演进与安全加固变更记录
-└── .github/workflows/ci.yml         # 双段自动化 CI：verify（Lint/Audit/Typecheck/Test/Build）-> e2e（PG19+Redis7）
+└── .github/
+    ├── ISSUE_TEMPLATE/              # Bug 反馈 / 功能建议 Issue 表单与安全上报入口配置
+    ├── PULL_REQUEST_TEMPLATE.md     # 含全仓门禁与去业务耦合核对的 PR 模板
+    └── workflows/ci.yml             # 双段自动化 CI：verify（Lint/Audit/Typecheck/Test/Build）-> e2e（PG19+Redis7）
 ```
 
 ### 百万级容量与企业级治理特性
@@ -454,3 +476,11 @@ pnpm db:bench -- --rows=10000        # PG 19 全量 B-Tree + pg_trgm GIN 索引�
   2. `e2e` job（依赖 `verify`）：拉起 `postgres:19-alpine` 与 `redis:7-alpine` 服务容器，安装 Playwright Chromium，执行生产环境变量预检（`NODE_ENV=production pnpm env:check`）→ `pnpm db:migrate` + `pnpm db:seed` → 打包双端 Standalone 产物并实跑全量 `pnpm test:e2e`，失败自动上传 `playwright-report/` 与 `test-results/` 排错轨迹。
 - **质量门禁边界说明**：Playwright E2E 默认仅配置 Chromium 浏览器；单测覆盖率统计与强制阈值尚未接入自动化门禁，OpenAPI 契约一致性由双端单测路由断言守护。
 - **PgBouncer 事务级连接池**：接入 PgBouncer（`pool_mode = transaction`）时，请设置 `DB_PREPARE="false"`，若 PgBouncer 拦截连接启动参数可将 `DB_STATEMENT_TIMEOUT_MS` 设为 `"0"`，其余零代码改动。
+
+---
+
+## 9. 开源协议与贡献指南
+
+- **开源协议**：本项目基于 [MIT License](./LICENSE) 开源，欢迎个人与商业项目自由复用与二次开发。
+- **问题反馈与功能建议**：请通过内置的 [Bug 反馈表单](./.github/ISSUE_TEMPLATE/bug_report.yml) 或 [功能建议表单](./.github/ISSUE_TEMPLATE/feature_request.yml) 提交 Issue；安全漏洞请遵循 [SECURITY.md](./SECURITY.md) 私下披露，切勿在公开 Issue 中暴露密钥或敏感信息。
+- **提交 Pull Request**：请在提交前通过全仓门禁（`pnpm lint && pnpm typecheck && pnpm test && pnpm build`），并按 [PULL_REQUEST_TEMPLATE.md](./.github/PULL_REQUEST_TEMPLATE.md) 如实完成核对，确保变更延续「纯通用基础设施、零强业务耦合」原则。

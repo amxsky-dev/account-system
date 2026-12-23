@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞私下披露（Security Policy）
+    url: https://github.com/sky666svip-beep/account-system/blob/main/SECURITY.md
+    about: 如发现安全漏洞、认证绕过或密钥泄露风险，请按 SECURITY.md 私下报告，切勿创建公开 Issue。
